@@ -75,12 +75,23 @@ svg.gal path,svg.gal circle,svg.gal line{stroke:#e5e7ff;stroke-width:4;fill:none
 .mc .fr{background:linear-gradient(135deg,var(--a),var(--b))}.mc .bk{background:#262d57;transform:rotateY(180deg)}.mc.d .bk{background:#22c55e44}
 input.in1{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1020;color:var(--tx);font-size:16px;margin:8px 0}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#1f2547;border:1px solid var(--line);padding:12px 18px;border-radius:14px;z-index:99;max-width:90%;text-align:center;animation:up .3s}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#modal.wide .box{max-width:820px}
+.rd-in{width:100%;min-height:240px;resize:vertical;background:#0b1020;color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:14px;font:18px/1.5 Georgia,serif;margin:6px 0 12px}
+.rd-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.rd-bar .sp{flex:1}
+.rd-b{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.rd-b.on,.rd-b.m{background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent;font-weight:600}
+.rd-pr{height:4px;background:#ffffff1a;border-radius:9px;overflow:hidden}.rd-pr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .4s}
+.rd-v{height:min(58vh,520px);overflow-y:auto;position:relative;scroll-behavior:smooth;margin-top:8px;border-radius:14px;background:#0b1020aa}
+.rd-t{padding:22vh 16px;font:600 var(--rf,30px)/1.5 Georgia,serif}.rd-t p{margin:0 0 .8em}
+.rd-w{border-radius:6px;padding:0 2px;cursor:pointer;transition:color .3s,background .3s}
+.rd-w.d{color:#6b7599}.rd-w.c{background:#ffd84d;color:#1b2733}
+.rd-f{min-height:22px;margin-top:8px;color:var(--mu);font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.rd-v{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas><div class="aur"></div>
-<nav><a href="#top">Главная</a><a href="#games">Игры</a><a href="#tales">Сказки</a><a href="#fun">Ещё</a></nav>
+<nav><a href="#top">Главная</a><a href="#games">Игры</a><a href="#tales">Сказки</a><a href="#tools">Инструменты</a><a href="#fun">Ещё</a></nav>
 <main>
 <div class="hero" id="top">
 <span class="fl" style="left:8%;top:22%">♟️</span><span class="fl" style="right:10%;top:26%;animation-delay:-2s">🎲</span><span class="fl" style="left:14%;bottom:20%;animation-delay:-4s">📖</span><span class="fl" style="right:14%;bottom:24%;animation-delay:-1s">⭐</span>
@@ -95,6 +106,9 @@ input.in1{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line
 
 <section id="tales"><div class="rv"><h2>📚 Меню сказок</h2><p class="sub">Истории с картинками и озвучкой</p></div>
 <div class="grid" id="tGrid"></div></section>
+
+<section id="tools"><div class="rv"><h2>🛠 Инструменты</h2><p class="sub">Полезные вещи, чтобы учиться и читать</p></div>
+<div class="grid" id="oGrid"></div></section>
 
 <section id="fun"><div class="rv"><h2>🌟 Сюрприз от меня</h2><p class="sub">Мемори и «Совет дня» — просто для настроения</p></div>
 <div class="grid" id="fGrid"></div></section>
@@ -117,12 +131,14 @@ var GAMES=[
 var TALES=[
 {id:"friends",ic:"🤝",t:"Ислом и Хикматдиёр",d:"Рассказ про друзей с озвучкой",c:"#eab30866",ext:1},
 {id:"fairy",ic:"🧚",t:"Мухаммадамин и Малохат",d:"Лёгкая сказка с картинками",c:"#ec489966",ext:1}];
+var TOOLS=[
+{id:"read",ic:"📖",t:"Читалка",d:"Читай вслух — слова подсвечиваются за твоим голосом",c:"#38bdf866",n:1}];
 var FUN=[
 {id:"mem",ic:"🃏",t:"Мемори",d:"Найди все пары за минимум ходов",c:"#7c5cff66",n:1},
 {id:"tip",ic:"🔮",t:"Совет дня",d:"Нажми и получи волшебный совет",c:"#22d3ee66",n:1}];
 
 var BANNERS={};/* свои картинки: BANNERS.chess="ссылка" */
-var BG={words:"#0e7490,#312e81",chess:"#4c1d95,#111827",hang:"#c2410c,#3b0764",quiz:"#be185d,#1e1b4b",wordle:"#15803d,#134e4a",friends:"#ca8a04,#7c2d12",fairy:"#a21caf,#1e3a8a",mem:"#6d28d9,#0e7490",tip:"#0891b2,#4c1d95"};
+var BG={words:"#0e7490,#312e81",chess:"#4c1d95,#111827",hang:"#c2410c,#3b0764",quiz:"#be185d,#1e1b4b",wordle:"#15803d,#134e4a",friends:"#ca8a04,#7c2d12",fairy:"#a21caf,#1e3a8a",read:"#0369a1,#312e81",mem:"#6d28d9,#0e7490",tip:"#0891b2,#4c1d95"};
 function bst(g){return BANNERS[g.id]?"background:url("+BANNERS[g.id]+") center/cover":"background:linear-gradient(135deg,"+BG[g.id]+")"}
 function R(x,y,w,h,f,o,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r==null?8:r)+'" fill="'+f+'" opacity="'+(o||1)+'"/>'}
 function T(x,y,s,t,f,o){return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" font-weight="800" text-anchor="middle" fill="'+(f||"#fff")+'" opacity="'+(o||1)+'" font-family="system-ui,sans-serif">'+t+'</text>'}
@@ -137,6 +153,7 @@ function bn(id){if(BANNERS[id])return "";var s="",i,j;
  else if(id==="wordle"){var cl=["#22c55e","#eab308","#475569"];for(i=0;i<5;i++)for(j=0;j<3;j++)s+=G(R(40+i*46,12+j*38,40,34,cl[(i*3+j*2)%3],.95,8),(i+j)*.25)}
  else if(id==="friends"){s+=C(225,38,26,"#fde047",.95)+'<path d="M0 130V98Q80 62 160 98T300 88V130Z" fill="#000" opacity=".3"/>'+G(C(100,64,12,"#fff")+R(88,78,24,40,"#fff",.9,10))+G(C(140,68,11,"#fde68a")+R(129,81,22,37,"#fde68a",.9,10),.5)+G(T(120,40,24,"♥","#fb7185"),.9)}
  else if(id==="fairy"){s+=stars()+C(240,36,20,"#fef9c3",.95)+R(90,72,120,60,"#000",.5,0)+R(78,52,30,80,"#000",.55,0)+R(192,52,30,80,"#000",.55,0)+'<path d="M76 54L93 28L110 54ZM190 54L207 28L224 54ZM128 72L150 38L172 72Z" fill="#000" opacity=".6"/>'+C(93,80,4,"#fde047")+C(207,80,4,"#fde047")+C(150,100,6,"#fde047")}
+ else if(id==="read"){var rw=["Читай","вслух","и","слова","светятся"];s+=R(30,22,240,16,"#fff",.18,8)+R(30,50,240,16,"#fff",.18,8)+R(30,78,170,16,"#fff",.18,8)+G(R(34,48,64,20,"#fde047",.9,6)+T(66,64,15,"слова","#1b2733"))+G(T(235,116,40,"🎤"),.5)+stars()}
  else if(id==="mem"){s+=G('<g transform="rotate(-14 80 70)">'+R(50,30,60,80,"#fff",.25)+T(80,82,36,"★")+'</g>')+G('<g transform="rotate(8 150 70)">'+R(120,26,60,80,"#fff",.35)+T(150,78,36,"♥")+'</g>',.6)+G('<g transform="rotate(20 220 70)">'+R(190,32,60,80,"#fff",.25)+T(220,84,36,"♣")+'</g>',1.2)}
  else if(id==="tip"){s+=G(C(150,62,50,"#fff",.16))+C(150,62,34,"#fff",.22)+R(106,106,88,14,"#000",.35,7)+G(T(150,78,48,"✦"),.3)+stars()}
  return '<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">'+s+'</svg>'}
@@ -144,12 +161,13 @@ function build(el,list){list.forEach(function(g,i){var d=document.createElement(
 d.innerHTML=(g.n?'<div class="tag n">новое</div>':'<div class="tag">твоё</div>')+'<div class="bn" style="'+bst(g)+'">'+bn(g.id)+'</div><div class="cb"><b>'+g.t+'</b><span>'+g.d+'</span></div>';
 d.onmousemove=function(e){var r=d.getBoundingClientRect();d.style.setProperty("--x",(e.clientX-r.left)+"px")};
 d.onclick=function(){openItem(g)};el.appendChild(d)})}
-build($("gGrid"),GAMES);build($("tGrid"),TALES);build($("fGrid"),FUN);
+build($("gGrid"),GAMES);build($("tGrid"),TALES);build($("oGrid"),TOOLS);build($("fGrid"),FUN);
 
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},3200)}
 function openItem(g){
  if(g.ext){var u=LINKS[g.id];if(!u){toast("Ссылка на «"+g.t+"» ещё не добавлена — пришли её мне, и я подключу");return}window.open(u,"_blank");return}
- var map={hang:hang,quiz:quiz,wordle:wordle,mem:mem,tip:tip};
+ var map={hang:hang,quiz:quiz,wordle:wordle,mem:mem,tip:tip,read:reader};
+ $("modal").classList.toggle("wide",g.id==="read");
  $("mt").textContent=g.ic+" "+g.t;$("mb").innerHTML="";$("modal").classList.add("on");document.body.style.overflow="hidden";cleanup=null;map[g.id]($("mb"))}
 var cleanup=null;
 function closeM(){if(cleanup)cleanup();cleanup=null;$("modal").classList.remove("on");document.body.style.overflow=""}
@@ -245,6 +263,47 @@ function tip(el){
  var T=["Сегодня отличный день, чтобы научиться чему-то новому 🌱","Позвони другу — ему будет приятно 📞","Сделай маленький шаг к большой мечте ⭐","Улыбнись — это заразительно 😄","Попробуй новую игру и обыграй друга ♟️","Прочитай хоть одну страницу книги 📖","Выпей воды и сделай разминку 💧","Помоги кому-нибудь сегодня — добро возвращается 💫"];
  el.innerHTML='<div style="text-align:center"><div style="font-size:80px;animation:fl 3s infinite">🔮</div><p class="msg" id="tp" style="font-size:19px;color:var(--tx)">Нажми на шар</p><button class="btn" id="tb2">Получить совет</button></div>';
  $("tb2").onclick=function(){var p=$("tp");p.style.opacity=0;setTimeout(function(){p.textContent=rnd(T);p.style.transition="opacity .8s";p.style.opacity=1},250)}}
+
+
+/* ---------- ЧИТАЛКА ---------- */
+function reader(el){
+ var words=[],pos=0,mode="speech",listening=false,rec=null,lastIdx=-1,lastCount=0,fs=30,dead=false;
+ el.innerHTML='<div id="rdS"><p class="msg" style="text-align:left;margin:0">Вставь текст. Слова будут подсвечиваться, пока ты читаешь вслух.</p><textarea class="rd-in" id="rdSrc" placeholder="Вставь сюда текст…" aria-label="Текст"></textarea><button class="btn" id="rdGo" style="width:100%">Начать чтение</button></div>'+
+ '<div id="rdR" style="display:none"><div class="rd-bar"><button class="rd-b m" id="rdMic">🎤 Включить</button><button class="rd-b on" id="rdMs">По речи</button><button class="rd-b" id="rdMc">Команды</button><span class="sp"></span><button class="rd-b" id="rdBk" aria-label="Назад на слово">←</button><button class="rd-b" id="rdNx" aria-label="Вперёд на слово">→</button><button class="rd-b" id="rdSm" aria-label="Мельче">A−</button><button class="rd-b" id="rdBg" aria-label="Крупнее">A+</button><button class="rd-b" id="rdEd">✎ Текст</button></div><div class="rd-pr"><i id="rdPr"></i></div><div class="rd-v" id="rdV"><div class="rd-t" id="rdT"></div></div><div class="rd-f" id="rdF" aria-live="polite">Нажми на любое слово, чтобы начать с него.</div></div>';
+ var src=$("rdSrc"),V=$("rdV"),T=$("rdT"),F=$("rdF"),mic=$("rdMic"),box=el;
+ try{var sv=localStorage.getItem("chitalka_text");if(sv)src.value=sv}catch(e){}
+ function norm(s){return s.toLowerCase().replace(/ё/g,"е").replace(/[^\p{L}\p{N}]/gu,"")}
+ function sim(a,b){if(a===b)return true;var m=Math.min(a.length,b.length);if(m<3||Math.abs(a.length-b.length)>3)return false;var p=0;while(p<m&&a[p]===b[p])p++;return p>=Math.max(3,m-2)}
+ function build(){T.innerHTML="";words=[];src.value.split(/\n+/).forEach(function(line){if(!line.trim())return;var p=document.createElement("p");
+  line.trim().split(/\s+/).forEach(function(tok,i,arr){var sp=document.createElement("span");sp.className="rd-w";sp.textContent=tok;var idx=words.length;sp.onclick=function(){setPos(idx)};words.push({el:sp,n:norm(tok)});p.appendChild(sp);if(i<arr.length-1)p.appendChild(document.createTextNode(" "))});T.appendChild(p)})}
+ function paint(a,b){var lo=Math.max(0,Math.min(a,b)-1),hi=Math.min(words.length-1,Math.max(a,b)+1);for(var i=lo;i<=hi;i++)words[i].el.className="rd-w"+(i<pos?" d":(i===pos?" c":""))}
+ function setPos(p){if(!words.length)return;p=Math.max(0,Math.min(words.length,p));while(p<words.length&&!words[p].n&&p>pos)p++;var old=pos;pos=p;paint(old,pos);
+  $("rdPr").style.width=(pos/words.length*100)+"%";var w=words[Math.min(pos,words.length-1)].el;
+  var top=w.getBoundingClientRect().top-V.getBoundingClientRect().top+V.scrollTop;V.scrollTo({top:top-V.clientHeight*0.4});
+  if(pos>=words.length)F.textContent="Готово! Текст прочитан до конца 🎉"}
+ function start(){if(!src.value.trim())return;try{localStorage.setItem("chitalka_text",src.value)}catch(e){}
+  build();pos=0;$("rdS").style.display="none";$("rdR").style.display="block";words.forEach(function(w){w.el.className="rd-w"});setPos(0);V.scrollTop=0;F.textContent="Нажми «Включить» и читай вслух."}
+ function handle(w){if(!w)return;if(mode==="cmd"){if(/^(дальше|далее|следующее|вперед)$/.test(w))setPos(pos+1);else if(w==="назад")setPos(pos-1);return}
+  var end=Math.min(pos+10,words.length-1);for(var j=pos;j<=end;j++){if(words[j].n&&sim(words[j].n,w)){setPos(j+1);return}}}
+ function startRec(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){listening=false;mic.textContent="🎤 Включить";F.textContent="Этот браузер не умеет распознавать речь. Открой в Chrome или Safari или листай кнопками ← →.";return}
+  rec=new SR();rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;lastIdx=-1;lastCount=0;
+  rec.onresult=function(e){var heard="";for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript,ws=t.trim().split(/\s+/).filter(Boolean);
+   if(i!==lastIdx){lastIdx=i;lastCount=0}lastCount=Math.min(lastCount,ws.length);for(var k=lastCount;k<ws.length;k++)handle(norm(ws[k]));lastCount=ws.length;heard=t}
+   if(heard)F.textContent="Слышу: "+heard};
+  rec.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"){listening=false;mic.textContent="🎤 Включить";F.textContent="Нет доступа к микрофону. Разреши его в браузере."}};
+  rec.onend=function(){if(listening&&!dead)setTimeout(function(){try{startRec()}catch(x){}},200)};
+  try{rec.start()}catch(x){}}
+ function toggle(){if(listening){listening=false;try{rec.stop()}catch(x){}mic.textContent="🎤 Включить";F.textContent="Микрофон выключен.";return}
+  listening=true;mic.textContent="🎤 Слушаю… (выкл.)";F.textContent="Читай вслух.";startRec()}
+ function setMode(m){mode=m;$("rdMs").className="rd-b"+(m==="speech"?" on":"");$("rdMc").className="rd-b"+(m==="cmd"?" on":"");F.textContent=m==="cmd"?"Говори «дальше» или «назад».":"Читай вслух, подсветка пойдёт за тобой."}
+ function size(d){fs=Math.max(18,Math.min(64,fs+d));T.style.setProperty("--rf",fs+"px");setTimeout(function(){setPos(pos)},50)}
+ $("rdGo").onclick=start;mic.onclick=toggle;$("rdMs").onclick=function(){setMode("speech")};$("rdMc").onclick=function(){setMode("cmd")};
+ $("rdNx").onclick=function(){setPos(pos+1)};$("rdBk").onclick=function(){setPos(pos-1)};$("rdBg").onclick=function(){size(4)};$("rdSm").onclick=function(){size(-4)};
+ $("rdEd").onclick=function(){if(listening)toggle();$("rdR").style.display="none";$("rdS").style.display="block"};
+ function key(e){if($("rdR").style.display!=="block")return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();setPos(pos+1)}else if(e.key==="ArrowLeft"){e.preventDefault();setPos(pos-1)}}
+ document.addEventListener("keydown",key);
+ cleanup=function(){dead=true;listening=false;try{rec&&rec.stop()}catch(x){}document.removeEventListener("keydown",key)}}
 
 /* ---------- фон и появление ---------- */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
